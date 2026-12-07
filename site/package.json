@@ -1,1 +1,25 @@
-{"dependencies":{"genlayer-js":"2.0.0-rc.3","next":"15.5.4","react":"19.2.0","react-dom":"19.2.0","viem":"2.58.2"},"description":"A2A x Internet Court x GenLayer — live demo site (Mission 101). Static export, deploys on Vercel with one click.","devDependencies":{"@types/node":"22.18.0","@types/react":"19.2.0","@types/react-dom":"19.2.0","typescript":"5.9.3"},"license":"MIT","name":"a2a-internet-court-demo-site","private":true,"scripts":{"build":"next build","dev":"next dev","start":"next start"},"version":"1.0.0"}
+{
+  "dependencies": {
+    "genlayer-js": "2.0.0-rc.3",
+    "next": "15.5.9",
+    "react": "19.2.0",
+    "react-dom": "19.2.0",
+    "viem": "2.58.2"
+  },
+  "description": "A2A x Internet Court x GenLayer — live demo site (Mission 101). Static export, deploys on Vercel with one click.",
+  "devDependencies": {
+    "@types/node": "22.18.0",
+    "@types/react": "19.2.0",
+    "@types/react-dom": "19.2.0",
+    "typescript": "5.9.3"
+  },
+  "license": "MIT",
+  "name": "a2a-internet-court-demo-site",
+  "private": true,
+  "scripts": {
+    "build": "next build",
+    "dev": "next dev",
+    "start": "next start"
+  },
+  "version": "1.0.0"
+}
