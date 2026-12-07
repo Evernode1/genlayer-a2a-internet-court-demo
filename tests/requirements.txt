@@ -1,0 +1,8 @@
+# Test dependencies for this repo.
+# Install into a venv (do not use --break-system-packages on the system pip):
+#   python3 -m venv .venv
+#   .venv/bin/pip install -r tests/requirements.txt
+pytest==8.3.4
+genlayer-test==0.29.2
+# genlayer-test pulls in genlayer-py and web3 (used by scripts/ too).
+# Node-side smoke test needs no extra deps (node >= 18, built site in site/out/).

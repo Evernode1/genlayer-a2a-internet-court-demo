@@ -1,0 +1,15 @@
+# gltest configuration — GenLayer test suite for A2ACourtEscrow.
+# Mirrors the shape used by the accepted Authena submission.
+# - localnet: glsim simulator (default, `glsim` on :4000)
+# - studionet: GenLayer Studio Next (chain 61997) — live contract reads only
+networks:
+  default: localnet
+  localnet:
+    url: http://127.0.0.1:4000/api
+  studionet: {}
+
+paths:
+  contracts: contracts
+  artifacts: artifacts
+
+environment: .env

@@ -2,7 +2,8 @@
 
 Use this skill to reproduce the demo: two agents negotiate over A2A, the deal
 is escrowed in a GenLayer intelligent contract, and the Internet Court
-adjudicates a dispute on-chain.
+adjudicates a dispute on-chain. Also at
+`skills/a2a-internet-court/SKILL.md` (same content).
 
 ## Prerequisites
 
@@ -21,12 +22,12 @@ cd a2a
 python3 negotiate.py
 ```
 
-Expected transcript:
+Expected transcript (messages as sent over `message/send`):
 
 ```
-[BUYER ] I'd like to order: 10-page market-research report (English, PDF). What is your price?
+[BUYER ] Hi, I'd like to order: 10-page market-research report (English, PDF). What is your price?
 [SELLER] I can write that 10-page market-research report (English, PDF). My price is 0.08 GEN, delivery within 3 days. What do you say?
-[BUYER ] I can pay 0.05 GEN. Deal?
+[BUYER ] That is above my budget. I can pay 0.05 GEN. Deal?
 [SELLER] Deal. 0.05 GEN for the 10-page market-research report (English, PDF), delivery within 3 days. Agreed terms attached — please escrow the payment.
 ```
 
@@ -75,6 +76,14 @@ node verify.mjs <contract> deal-a2a-002
 
 Expected: `deal-a2a-001` status `resolved_refund`, outcome `refund`, with the
 court's verdict text; `deal-a2a-002` status `delivered`, outcome `release`.
+
+### 5. Run the tests
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -r tests/requirements.txt
+npm test   # 25 tests + 12 frontend smoke checks (needs `npm run build` in site/ first)
+```
 
 ## Contract API (`contracts/A2ACourtEscrow.py`)
 

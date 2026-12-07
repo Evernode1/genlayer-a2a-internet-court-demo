@@ -36,7 +36,16 @@ Partner: **A2A** — the agent-to-agent protocol (Internet Court stack, layer 3)
 - create `0x1d9a3acb976ac9eced99ea91e9eb7bb96e1fc3cc9fc2114e84d1b1aaab8dd902` → confirm_delivery `0x1575d234f53f9f615cca90d446d04a1885d4624b2b9c8c34f15a761eb6e43e69`
 - Status `delivered`, outcome `release`.
 
-Full proof (tx hashes, read-back output, method notes): `ONCHAIN_PROOF.md` (machine-readable: `ONCHAIN_PROOF.json`).
+Full proof (tx hashes, read-back output, method notes): `ONCHAIN_PROOF.md` (machine-readable: `ONCHAIN_PROOF.json`; release manifest: `deployments/release-manifest.json`).
+
+## Live cases
+
+| Case | What happened | Outcome | Transactions |
+| --- | --- | --- | --- |
+| **deal-a2a-001** — 10-page market-research report, 0.05 GEN | Seller sent no file, no link, no message for 3 days. Buyer disputed; the court read the deal + evidence. | `resolved_refund` — refund | [create](https://explorer-studio-dev.genlayer.com/tx/0xc8de2093de17b60b615baed912f4e62bf9660cfd272297e84925b6d03993c052) · [dispute](https://explorer-studio-dev.genlayer.com/tx/0xcc5a211b45c701e4f4062c238806d271fbbc618ec197083c9f9b9eef16090f22) · [adjudicate](https://explorer-studio-dev.genlayer.com/tx/0x0b84283ed79d2de3833d9fea1c69f9c9a3692b073c99592fe2ab7457ea5585e4) |
+| **deal-a2a-002** — logo design pack, 0.03 GEN | Seller delivered; buyer confirmed delivery. | `delivered` — release | [create](https://explorer-studio-dev.genlayer.com/tx/0x1d9a3acb976ac9eced99ea91e9eb7bb96e1fc3cc9fc2114e84d1b1aaab8dd902) · [confirm](https://explorer-studio-dev.genlayer.com/tx/0x1575d234f53f9f615cca90d446d04a1885d4624b2b9c8c34f15a761eb6e43e69) |
+
+Both cases ended as designed (2/2). The verdict for deal-a2a-001: *"The seller failed to deliver the promised 10-page market-research report, providing no file, link, or message after payment. The funds must therefore be refunded to the buyer."*
 
 ## Demo video
 
@@ -47,8 +56,10 @@ Full proof (tx hashes, read-back output, method notes): `ONCHAIN_PROOF.md` (mach
 delivery (deal-a2a-002) → end card with repo + explorer links. Every number,
 tx hash and the verdict text are the real values from `ONCHAIN_PROOF.json`;
 the three marks are the official GenLayer wordmark, the official A2A colour
-logo, and a styled "INTERNET COURT" text wordmark (no public Internet Court
-logo file exists — none was invented).
+logo, and a styled "INTERNET COURT" text wordmark. A real Internet Court logo
+file exists in the accepted Authena submission's public repo, but this repo
+could not verify that file's contents directly, so no copy is used and none
+was invented.
 
 Re-render it with:
 
@@ -60,6 +71,21 @@ python3 render.py   # Pillow + ffmpeg; writes ../a2a-internet-court-demo.mp4
 See [`video/README.md`](video/README.md) for the scene-by-scene breakdown.
 **Still to do for submission:** upload the mp4 as a YouTube Short and paste
 its URL into `SUBMISSION.md` and the Portal (Mission 101).
+
+## Demo site (Vercel)
+
+Live site: **TODO — deploy and paste the Vercel URL here** (see
+`site/README.md` for the steps).
+
+The site is a Next.js (App Router) single page, static export, in `site/`:
+live deal reads from Studio Next (with the verified snapshot as fallback),
+the live-cases table with every tx linked, the embedded 44 s video, and
+interactive replays of the A2A negotiation and the dispute → verdict flow.
+
+Deploy it in one click: import the repo on Vercel, set **Root Directory** to
+`site`, keep the auto-detected Next.js preset, deploy. No server, no secrets,
+no wallet needed at runtime — the page only *reads* the contract. Full steps:
+[`site/README.md`](site/README.md).
 
 ## How it works
 
@@ -85,8 +111,10 @@ stored on-chain and settles the escrow.
 A2A is Google's agent-to-agent protocol: agents discover each other through
 agent cards (`/.well-known/agent-card.json`), exchange messages over JSON-RPC
 2.0 (`message/send`, `tasks/get`), and track work through a task lifecycle
-(`submitted → working → completed`). This demo uses the official `a2a-sdk`
-1.4.0 (see `a2a/`).
+(`submitted → working → completed`). This demo implements that protocol
+surface directly in the Python standard library (see `a2a/` — no SDK
+dependency, so it runs anywhere); the spec is at
+https://a2a-protocol.org/.
 
 ## Repo layout
 
@@ -103,7 +131,23 @@ scripts/
   verify.mjs                  read a deal back from the contract
   run_demo.py                 end-to-end driver: negotiate → deploy → deal → dispute
                               → adjudicate → verify (+ happy path)
+  build_manifest.py           build deployments/release-manifest.json from ONCHAIN_PROOF.json
 frontend/index.html           live deal view (reads Studio Next, falls back to snapshot)
+site/                         Next.js demo site (Vercel, Root Directory = site)
+  src/app/page.tsx            live deals, cases grid, video, interactive replays
+  src/data/proof.json         exact copy of ONCHAIN_PROOF.json (never edit by hand)
+  public/logos/               official GenLayer + A2A logos
+  public/video/               the 44 s demo video
+tests/
+  direct/test_a2a_court_escrow.py   18 GenLayer direct-mode contract tests (gltest)
+  a2a/test_negotiation.py           3 real A2A JSON-RPC negotiation tests
+  test_proof_snapshot.py            4 snapshot-integrity tests
+  frontend/smoke.mjs                12 checks on the built static site
+gltest.config.yaml            genlayer-test config (localnet + studionet)
+deployments/
+  release-manifest.json       project / contract / cases / toolchain (Authena shape)
+  studionet/receipts/         one .txt receipt per tx
+skills/a2a-internet-court/SKILL.md   agent-usable skill (same as root SKILL.md)
 video/
   a2a-internet-court-demo.mp4 44 s demo video (9:16 Short) — all data from ONCHAIN_PROOF.json
   src/render.py               Pillow + ffmpeg renderer (reproducible, no Node needed)
@@ -205,6 +249,41 @@ contract rejects duplicate deal ids).
 - A receipt with status 1 is NOT finality on Studio Next. Wait for consensus
   status `FINALIZED` with `txExecutionResultName == FINISHED_WITH_RETURN`
   via `eth_getTransactionByHash` (`scripts/run_demo.py` does this).
+
+## Tests
+
+**25 tests + 12 frontend smoke checks, all passing.**
+
+| Suite | Runner | What it proves | Count |
+|---|---|---|---|
+| `tests/direct/` | `gltest` (GenLayer direct VM) | `A2ACourtEscrow` in-process: create/confirm/dispute/adjudicate, all revert paths, both verdict directions, unknown-deal views. The court's LLM is mocked, so verdicts are deterministic. | 18 |
+| `tests/a2a/` | `pytest` | Real A2A JSON-RPC between the two agents: agent-card discovery, the 0.08 → 0.05 GEN negotiation, below-floor hold at 0.05 GEN. | 3 |
+| `tests/test_proof_snapshot.py` | `pytest` | The values the frontend embeds match the verified on-chain proof; `site/src/data/proof.json` is identical to `ONCHAIN_PROOF.json`. | 4 |
+| `tests/frontend/smoke.mjs` | `node` | The built static site contains the contract address, both deal ids + final states, the verdict text, the A2A task id, the demo video and the partner links. | 12 checks |
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -r tests/requirements.txt
+npm test   # pytest + frontend smoke (build the site first: npm --prefix site run build)
+```
+
+See [`tests/README.md`](tests/README.md) for the details, including why the
+direct tests pin `sdk_version="v0.2.16"`.
+
+## Limits (honest)
+
+- Studio Next is a preview testnet — its in-app faucet is disabled; the demo
+  wallet was funded with 1 test GEN via the `sim_fundAccount` RPC method.
+  Test GEN only, no real funds anywhere.
+- The A2A negotiation runs locally between our own two agents (buyer + seller
+  over real A2A JSON-RPC); it is not a third-party A2A service. The protocol
+  surface used is the A2A spec: agent card, `message/send`, `tasks/get`
+  (https://a2a-protocol.org/).
+- Single demo wallet; no appeals — a verdict is final once on-chain.
+- The court's verdict is an LLM consensus judgment on the deal facts and
+  dispute evidence; it does not inspect files outside the escrow.
+- The Internet Court mark on the site and in the video is a styled text
+  wordmark (see the note in the Demo video section above).
 
 ## Testnet only
 

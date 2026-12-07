@@ -1,0 +1,4 @@
+tx: 0xc8de2093de17b60b615baed912f4e62bf9660cfd272297e84925b6d03993c052
+explorer: https://explorer-studio-dev.genlayer.com/tx/0xc8de2093de17b60b615baed912f4e62bf9660cfd272297e84925b6d03993c052
+chain: GenLayer Studio Next (61997)
+contract: 0x71b0CB5854947F6B9374F44CDf6912Bcb372D686
