@@ -38,6 +38,29 @@ Partner: **A2A** — the agent-to-agent protocol (Internet Court stack, layer 3)
 
 Full proof (tx hashes, read-back output, method notes): `ONCHAIN_PROOF.md` (machine-readable: `ONCHAIN_PROOF.json`).
 
+## Demo video
+
+**44-second vertical demo video (9:16, YouTube Short format):**
+[`video/a2a-internet-court-demo.mp4`](video/a2a-internet-court-demo.mp4) —
+720×1280, H.264, 30 fps, ~0.6 MB. Title → A2A negotiation (0.08 → 0.05 GEN)
+→ 0.05 GEN escrowed → dispute → on-chain verdict (REFUND) → happy-path
+delivery (deal-a2a-002) → end card with repo + explorer links. Every number,
+tx hash and the verdict text are the real values from `ONCHAIN_PROOF.json`;
+the three marks are the official GenLayer wordmark, the official A2A colour
+logo, and a styled "INTERNET COURT" text wordmark (no public Internet Court
+logo file exists — none was invented).
+
+Re-render it with:
+
+```bash
+cd video/src
+python3 render.py   # Pillow + ffmpeg; writes ../a2a-internet-court-demo.mp4
+```
+
+See [`video/README.md`](video/README.md) for the scene-by-scene breakdown.
+**Still to do for submission:** upload the mp4 as a YouTube Short and paste
+its URL into `SUBMISSION.md` and the Portal (Mission 101).
+
 ## How it works
 
 ```
@@ -81,6 +104,10 @@ scripts/
   run_demo.py                 end-to-end driver: negotiate → deploy → deal → dispute
                               → adjudicate → verify (+ happy path)
 frontend/index.html           live deal view (reads Studio Next, falls back to snapshot)
+video/
+  a2a-internet-court-demo.mp4 44 s demo video (9:16 Short) — all data from ONCHAIN_PROOF.json
+  src/render.py               Pillow + ffmpeg renderer (reproducible, no Node needed)
+  assets/                     GenLayer + A2A logo files (Internet Court = text wordmark)
 ```
 
 ## Reproduce it
