@@ -79,12 +79,16 @@ Live site: https://genlayer-a2a-internet-court-demo-sage.vercel.app/ (see
 
 The site is a Next.js (App Router) single page, static export, in `site/`:
 live deal reads from Studio Next (with the verified snapshot as fallback),
-the live-cases table with every tx linked, the embedded 44 s video, and
-interactive replays of the A2A negotiation and the dispute → verdict flow.
+the live-cases table with every tx linked, the embedded 44 s video,
+interactive replays of the A2A negotiation and the dispute → verdict flow,
+and a "Try the contract live" section: connect your own wallet (Studio Next,
+test GEN only) to look up any deal, create a deal, confirm delivery, dispute,
+or ask the court to adjudicate — with every tx linked to the explorer.
 
 Deploy it in one click: import the repo on Vercel, set **Root Directory** to
-`site`, keep the auto-detected Next.js preset, deploy. No server, no secrets,
-no wallet needed at runtime — the page only *reads* the contract. Full steps:
+`site`, keep the auto-detected Next.js preset, deploy. No server, no secrets.
+Reading the site needs no wallet; writes use the visitor's own wallet with
+test GEN on Studio Next. Full steps:
 [`site/README.md`](site/README.md).
 
 ## How it works
@@ -134,7 +138,8 @@ scripts/
   build_manifest.py           build deployments/release-manifest.json from ONCHAIN_PROOF.json
 frontend/index.html           live deal view (reads Studio Next, falls back to snapshot)
 site/                         Next.js demo site (Vercel, Root Directory = site)
-  src/app/page.tsx            live deals, cases grid, video, interactive replays
+  src/app/page.tsx            live deals, cases grid, video, interactive replays,
+                                contract playground (create/confirm/dispute/adjudicate)
   src/data/proof.json         exact copy of ONCHAIN_PROOF.json (never edit by hand)
   public/logos/               official GenLayer + A2A logos
   public/video/               the 44 s demo video

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { createClient } from "genlayer-js";
 import { studioDevnet } from "genlayer-js/chains";
 import proofData from "../data/proof.json";
+import ContractPlayground from "../components/ContractPlayground";
 
 const PROOF: any = proofData;
 const CONTRACT: string =
@@ -304,6 +305,8 @@ A2ACourtEscrow (GenLayer intelligent contract)
         </p>
       </div>
 
+      <ContractPlayground />
+
       <h2>Demo video — 44 seconds</h2>
       <video className="demo" controls preload="metadata" src="/video/a2a-internet-court-demo.mp4">
         Your browser does not support the video tag.
@@ -417,7 +420,20 @@ gltest tests/direct/ -v`}</pre>
           surface used is the A2A spec: agent card, <code>message/send</code>,{" "}
           <code>tasks/get</code>.
         </li>
-        <li>Single demo wallet; no appeals — a verdict is final once on-chain.</li>
+        <li>
+          Writes from this page need your own wallet with test GEN on Studio
+          Next (chain 61997) — the page never asks for a private key, and
+          Studio Next has no public faucet, so funding comes from{" "}
+          <code>sim_fundAccount</code> on your own Studio. Reads (deal lookup,
+          live cases) work with no wallet at all.
+        </li>
+        <li>
+          Adjudication runs the on-chain court — the LLM judge plus validator
+          consensus — and takes 1–3 minutes; a verdict is final once on-chain.
+        </li>
+        <li>
+          Single demo wallet; no appeals — a verdict is final once on-chain.
+        </li>
         <li>
           The court&apos;s verdict is an LLM consensus judgment on the deal facts and
           dispute evidence; it does not inspect files outside the escrow.

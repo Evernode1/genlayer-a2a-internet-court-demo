@@ -27,7 +27,25 @@ const checks = [
   ["Internet Court wordmark", "INTERNET COURT"],
   ["A2A spec link", "a2a-protocol.org"],
   ["explorer link", "explorer-studio-dev.genlayer.com"],
+  ["try-live section", "Try the contract live"],
+  ["wallet connect", "Connect wallet"],
+  ["deal lookup", "Look up a deal"],
+  ["create deal form", "Create a deal"],
+  ["confirm delivery", "Confirm delivery"],
+  ["dispute action", "Dispute this deal"],
+  ["adjudicate action", "Adjudicate — ask the Internet Court"],
+  ["no private key handling", "No private key is ever asked for"],
+  ["test GEN funding note", "sim_fundAccount"],
+  ["court timing note", "1–3 minutes"],
 ];
+
+// No placeholder / fake tx hashes may leak into the built page.
+if (html.includes("0x0000000000000000000000000000000000000000")) {
+  console.error("FAIL: placeholder zero address found in built page");
+  failed += 1;
+} else {
+  console.log("ok: no placeholder zero address");
+}
 
 let failed = 0;
 for (const [name, needle] of checks) {

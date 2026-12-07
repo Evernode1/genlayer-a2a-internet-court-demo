@@ -35,8 +35,11 @@ hash and the verdict are live on-chain and reproducible with one command.
 ## How-to (run it yourself)
 
 1. **Open the live site** (Vercel URL above): both deals with live reads, the
-   cases grid with every tx linked, the embedded 44 s video, and interactive
-   replays of the A2A negotiation and the dispute → verdict flow.
+   cases grid with every tx linked, the embedded 44 s video, interactive
+   replays of the A2A negotiation and the dispute → verdict flow, and the
+   "Try the contract live" section — connect a wallet (Studio Next, test GEN
+   only) to look up any deal, create a deal, confirm delivery, dispute, or
+   adjudicate, with every tx linked to the explorer.
 2. **Open the contract on the explorer** and read
    `get_deal("deal-a2a-001")` → status `resolved_refund`, outcome `refund`,
    with the court's verdict text.
@@ -49,7 +52,7 @@ hash and the verdict are live on-chain and reproducible with one command.
    counters 0.05 GEN, seller accepts, task completes with the agreed-terms
    artifact.
 5. **Run the tests:** `python3 -m venv .venv && .venv/bin/pip install -r
-   tests/requirements.txt && npm test` — 25 tests + 12 frontend smoke checks
+   tests/requirements.txt && npm test` — 25 tests + 21 frontend smoke checks
    (contract direct-mode, real A2A JSON-RPC, snapshot integrity, built-site
    smoke).
 
