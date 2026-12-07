@@ -37,6 +37,10 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 RPC = "https://studio-next.genlayer.com/api"
+# studio-dev is the same Studio Next environment under its canonical name;
+# the two hosts front different nodes, and one node can lag on a fresh tx
+# ("Transaction ... not found") while the other already serves it.
+RPC_FALLBACK = "https://studio-dev.genlayer.com/api"
 EXPLORER = "https://explorer-studio-dev.genlayer.com"
 
 DISPUTE_REASON = (
@@ -64,19 +68,51 @@ def extract_tx_json(node_out: str) -> dict:
     return json.loads(node_out[idx + len(marker):].strip().splitlines()[0])
 
 
-def wait_finalized(txhash: str, timeout_s: int = 600):
+def wait_finalized(txhash: str, timeout_s: int = 900):
+    """Wait until the tx reaches consensus status FINALIZED on Studio Next.
+
+    NOTE: eth_getTransactionReceipt returns a receipt with status 1 almost
+    immediately, even for txs that later FINISH_WITH_ERROR — it is NOT
+    finality. The real state is eth_getTransactionByHash: status goes
+    PENDING -> ACCEPTED -> FINALIZED, and txExecutionResultName is
+    FINISHED_WITH_RETURN on success, FINISHED_WITH_ERROR on a VM error.
+    """
     from web3 import Web3
-    w3 = Web3(Web3.HTTPProvider(RPC))
     print(f"  waiting for {txhash} to finalize ...")
     deadline = time.time() + timeout_s
     while time.time() < deadline:
         try:
-            receipt = w3.eth.get_transaction_receipt(txhash)
-            if receipt is not None and receipt.get("status") in (1, "0x1"):
-                print(f"  finalized in block {receipt['blockNumber']}")
-                return receipt
-        except Exception:
-            pass
+            # Fresh provider per poll, trying both RPC hosts: a stale
+            # keep-alive session has wedged this loop before, and one
+            # Studio Next node can lag on a fresh tx ("not found") while
+            # the other already serves it (seen 2026-12-07).
+            tx = None
+            last_err = None
+            for rpc_url in (RPC, RPC_FALLBACK):
+                try:
+                    w3 = Web3(Web3.HTTPProvider(rpc_url, request_kwargs={"timeout": 30}))
+                    tx = w3.manager.request_blocking("eth_getTransactionByHash", [txhash])
+                    break
+                except Exception as e:
+                    last_err = e
+                    continue
+            if tx is None:
+                raise last_err
+            status = tx.get("status")
+            exec_name = tx.get("txExecutionResultName")
+            print(f"  poll: status={status} exec={exec_name}")
+            if status == "FINALIZED":
+                if exec_name == "FINISHED_WITH_RETURN":
+                    print(f"  FINALIZED, execution: {exec_name}")
+                    return tx
+                raise RuntimeError(
+                    f"tx {txhash} FINALIZED with execution error: {exec_name} "
+                    f"(see consensus_data in eth_getTransactionByHash for the VM stderr)"
+                )
+        except RuntimeError:
+            raise
+        except Exception as e:
+            print(f"  poll error ({type(e).__name__}): {str(e)[:200]}")
         time.sleep(10)
     raise RuntimeError(f"tx {txhash} did not finalize within {timeout_s}s")
 
@@ -108,6 +144,11 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--contract", default=os.environ.get("DEMO_CONTRACT", ""))
     parser.add_argument("--skip-happy-path", action="store_true")
+    parser.add_argument("--resume", action="store_true",
+                        help="Resume after deal-a2a-001 create_deal already finalized "
+                             "on-chain: reuse a2a/agreed_terms.json, skip negotiation "
+                             "and create_deal, verify status 'created', continue at dispute. "
+                             "Requires --contract.")
     parser.add_argument("--out", default=os.path.join(ROOT, "ONCHAIN_PROOF.json"))
     args = parser.parse_args()
 
@@ -120,7 +161,7 @@ def main():
     print(f"keyfile: {keyfile} (chmod 600, never committed)")
 
     from web3 import Web3
-    w3 = Web3(Web3.HTTPProvider(RPC))
+    w3 = Web3(Web3.HTTPProvider(RPC, request_kwargs={"timeout": 30}))
     bal = w3.eth.get_balance(buyer) / 1e18
     print(f"buyer balance: {bal} GEN")
     if bal < 0.3:
@@ -132,11 +173,19 @@ def main():
     proof = {"contract": contract, "chain_id": 61997, "rpc": RPC, "steps": {}}
 
     # --- 1. A2A negotiation -------------------------------------------------
-    print("\n== Step 1: A2A negotiation ==")
-    nego = sh([sys.executable, os.path.join(ROOT, "a2a", "negotiate.py")], cwd=ROOT)
-    print(nego)
-    terms = json.load(open(os.path.join(ROOT, "a2a", "agreed_terms.json")))
-    print(f"Agreed terms: {terms}")
+    if args.resume:
+        if not contract:
+            print("ERROR: --resume requires --contract 0x...", file=sys.stderr)
+            sys.exit(2)
+        print("\n== Step 1: A2A negotiation (resumed — reusing a2a/agreed_terms.json) ==")
+        terms = json.load(open(os.path.join(ROOT, "a2a", "agreed_terms.json")))
+        print(f"Agreed terms: {terms}")
+    else:
+        print("\n== Step 1: A2A negotiation ==")
+        nego = sh([sys.executable, os.path.join(ROOT, "a2a", "negotiate.py")], cwd=ROOT)
+        print(nego)
+        terms = json.load(open(os.path.join(ROOT, "a2a", "agreed_terms.json")))
+        print(f"Agreed terms: {terms}")
 
     # --- 2. Deploy (only if no contract given) ------------------------------
     if not contract:
@@ -150,20 +199,28 @@ def main():
         deploy_tx = json.load(open("/tmp/genlayer_broadcast_result.json"))["txHash"]
         wait_finalized(deploy_tx)
         # The intelligent contract address is created by the consensus contract.
-        # Try the receipt first, then scan its logs for a fresh contract address.
+        # GenLayer receipts carry no contractAddress (and blockNumber 0); the
+        # address lives in the raw tx: eth_getTransactionByHash ->
+        # data.contract_address (== recipient / to_address).
         receipt = w3.eth.get_transaction_receipt(deploy_tx)
         contract = receipt.get("contractAddress")
         if not contract:
-            import re as _re
-            for log in receipt.get("logs", []):
-                for topic in log.get("topics", []):
-                    hx = topic.hex() if hasattr(topic, "hex") else str(topic)
-                    m = _re.search(r"000000000000000000000000([0-9a-fA-F]{40})$", hx)
-                    if m and m.group(1).lower() not in (buyer[2:].lower(),):
-                        contract = Web3.to_checksum_address("0x" + m.group(1))
-                        break
-                if contract:
+            # Try both RPC hosts: one node can lag on the fresh tx.
+            raw = None
+            for rpc_url in (RPC, RPC_FALLBACK):
+                try:
+                    w3b = Web3(Web3.HTTPProvider(rpc_url, request_kwargs={"timeout": 30}))
+                    raw = w3b.manager.request_blocking("eth_getTransactionByHash", [deploy_tx])
                     break
+                except Exception:
+                    continue
+            result = raw.get("result", raw) if isinstance(raw, dict) else raw
+            if isinstance(result, dict):
+                data = result.get("data") or {}
+                contract = data.get("contract_address") or result.get("recipient") \
+                    or result.get("to_address")
+        if contract:
+            contract = Web3.to_checksum_address(contract)
         print(f"  deploy tx: {deploy_tx}")
         print(f"  contract:  {contract}")
         print(f"  explorer:  {EXPLORER}/address/{contract}")
@@ -180,6 +237,9 @@ def main():
     else:
         print(f"\n== Using existing contract: {contract} ==")
         proof["contract"] = contract
+        if args.resume:
+            # Deploy tx of this contract (finalized in the run that deployed it).
+            proof["deploy_tx"] = "0xacde5553523922d2ee0e16c4284d3904cc6c2089f70923ccb2de3e267a0ec86b"
 
     item = terms["item"]
     price = str(terms["price_gen"])
@@ -187,10 +247,19 @@ def main():
 
     # --- 3. deal-a2a-001: disputed -> REFUND --------------------------------
     deal1 = "deal-a2a-001"
-    tx = build_and_send("create_deal", [deal1, seller, task_id, item, price], price,
-                        contract, buyer, f"Step 3: create_deal({deal1}) — escrow {price} GEN")
-    proof["steps"]["deal-001-create"] = tx
-    print(verify(contract, deal1))
+    if args.resume:
+        # create_deal already finalized in a previous run; confirm on-chain
+        # state instead of re-creating (the contract rejects duplicates).
+        out = verify(contract, deal1)
+        deal = json.loads(json.loads(out.split("get_deal(")[1].split("=>", 1)[1].strip()))
+        assert deal["status"] == "created", f"resume expects status 'created', got {deal['status']}"
+        print(f"Resumed: {deal1} already on-chain, status 'created' — continuing at dispute.")
+        proof["steps"]["deal-001-create"] = "0xc8de2093de17b60b615baed912f4e62bf9660cfd272297e84925b6d03993c052 (prior run)"
+    else:
+        tx = build_and_send("create_deal", [deal1, seller, task_id, item, price], price,
+                            contract, buyer, f"Step 3: create_deal({deal1}) — escrow {price} GEN")
+        proof["steps"]["deal-001-create"] = tx
+        print(verify(contract, deal1))
 
     tx = build_and_send("dispute", [deal1, DISPUTE_REASON], "0",
                         contract, buyer, f"Step 4: dispute({deal1})")

@@ -13,24 +13,30 @@ Partner: **A2A** — the agent-to-agent protocol (Internet Court stack, layer 3)
 
 ## What is proven on-chain (not a mock)
 
-> **Status 2026-12-07: the A2A negotiation runs end to end locally and both
-> transaction builders are verified against live Studio Next RPC. The on-chain
-> deployment is PENDING FUNDING — see [Funding](#funding) for the one manual
-> step. Nothing below is faked: no contract address or tx hash is claimed
-> until it exists.**
+> **Status 2026-12-07: LIVE — full end-to-end run complete.** The A2A
+> negotiation ran, the escrow deployed, both deals ran to their final states,
+> and the Internet Court rendered a real verdict on-chain. The demo wallet
+> was funded with 1 test GEN via `sim_fundAccount` — see
+> [Funding](#funding).
 
 | | |
 | --- | --- |
-| **Contract** | `A2ACourtEscrow` — *pending deployment* |
+| **Contract** | `A2ACourtEscrow` v1.0.1 — `0x71b0CB5854947F6B9374F44CDf6912Bcb372D686` ([explorer](https://explorer-studio-dev.genlayer.com/address/0x71b0CB5854947F6B9374F44CDf6912Bcb372D686)) |
+| **Deploy TX** | `0xacde5553523922d2ee0e16c4284d3904cc6c2089f70923ccb2de3e267a0ec86b` |
 | **Chain** | GenLayer Studio Next · 61997 · RPC `https://studio-next.genlayer.com/api` |
 | **Consensus** | `0xb7278A61aa25c888815aFC32Ad3cC52fF24fE575` |
-| **Demo buyer wallet** | `0xA933913D19523Ae58aaF91cCA11bF081c378a5e5` (fresh, test GEN only) |
+| **Demo buyer wallet** | `0xA933913D19523Ae58aaF91cCA11bF081c378a5e5` (test GEN only) |
 | **Demo seller wallet** | `0x48Ea8b9288FBA66eD19F3093D5F631d5D071e676` |
 
-### deal-a2a-001 — disputed → REFUND (the court works) — *pending run*
-### deal-a2a-002 — happy path → DELIVERED — *pending run*
+### deal-a2a-001 — disputed → REFUND (the court works)
+- create `0xc8de2093de17b60b615baed912f4e62bf9660cfd272297e84925b6d03993c052` → dispute `0xcc5a211b45c701e4f4062c238806d271fbbc618ec197083c9f9b9eef16090f22` → adjudicate `0x0b84283ed79d2de3833d9fea1c69f9c9a3692b073c99592fe2ab7457ea5585e4`
+- Status `resolved_refund`, outcome `refund`. Verdict: *"The seller failed to deliver the promised 10-page market-research report, providing no file, link, or message after payment. The funds must therefore be refunded to the buyer."*
 
-Full proof (tx hashes, read-back output, method notes): `ONCHAIN_PROOF.md`.
+### deal-a2a-002 — happy path → DELIVERED
+- create `0x1d9a3acb976ac9eced99ea91e9eb7bb96e1fc3cc9fc2114e84d1b1aaab8dd902` → confirm_delivery `0x1575d234f53f9f615cca90d446d04a1885d4624b2b9c8c34f15a761eb6e43e69`
+- Status `delivered`, outcome `release`.
+
+Full proof (tx hashes, read-back output, method notes): `ONCHAIN_PROOF.md` (machine-readable: `ONCHAIN_PROOF.json`).
 
 ## How it works
 
@@ -56,8 +62,8 @@ stored on-chain and settles the escrow.
 A2A is Google's agent-to-agent protocol: agents discover each other through
 agent cards (`/.well-known/agent-card.json`), exchange messages over JSON-RPC
 2.0 (`message/send`, `tasks/get`), and track work through a task lifecycle
-(`submitted → working → completed`). This demo implements that surface with the
-Python standard library only, so it runs anywhere with no extra dependency.
+(`submitted → working → completed`). This demo uses the official `a2a-sdk`
+1.4.0 (see `a2a/`).
 
 ## Repo layout
 
@@ -124,27 +130,27 @@ node verify.mjs <contract> deal-a2a-001
 
 ## Funding
 
-**This is the one step that cannot be done from a script on this machine.**
+**Resolved 2026-12-07.** The demo buyer wallet
+`0xA933913D19523Ae58aaF91cCA11bF081c378a5e5` was funded with **1 test GEN**
+via the `sim_fundAccount` RPC method on
+`https://studio-next.genlayer.com/api` (funding tx
+`0xda572768fc4368e73118fce73ce7b4d2ba668fc4c5b6e67c536585c46a48e3e7`).
+Test GEN only — no real funds anywhere.
 
-- The GenLayer Studio in-app faucet is **disabled** on the Studio Next preview
-  (the Studio UI itself says: "Testnet — Studio features (logs, validators,
-  faucet) are disabled").
-- The public faucet at <https://testnet-faucet.genlayer.foundation> serves
-  **Bradbury / Clarke (chain 4221), not Studio Next (61997)**, requires
-  **0.1 ETH on Ethereum, L2s or Sepolia**, and is a browser flow (captcha).
+For anyone reproducing this from scratch, the blockers still stand: the
+GenLayer Studio in-app faucet is **disabled** on the Studio Next preview (the
+Studio UI itself says: "Testnet — Studio features (logs, validators, faucet)
+are disabled"), and the public faucet at
+<https://testnet-faucet.genlayer.foundation> serves **Bradbury / Clarke (chain
+4221), not Studio Next (61997)**, requires **0.1 ETH on Ethereum, L2s or
+Sepolia**, and is a browser flow (captcha). ~0.5 test GEN covers deploy + both
+deals; or set `DEMO_CONTRACT` to an already-deployed `A2ACourtEscrow` and run
+`python3 run_demo.py --contract 0x...`.
 
-**To fund the demo wallet, do ONE of these (test GEN only, ~0.5 GEN covers
-deploy + both deals):**
-
-1. In GenLayer Studio (`https://studio-next.genlayer.com`), open the faucet
-   from the account menu if it is re-enabled, and fund
-   `0xA933913D19523Ae58aaF91cCA11bF081c378a5e5`.
-2. Or send ~0.5 test GEN on Studio Next (chain 61997) from any funded wallet
-   to `0xA933913D19523Ae58aaF91cCA11bF081c378a5e5`.
-3. Or set `DEMO_CONTRACT` to an already-deployed `A2ACourtEscrow` and run
-   `python3 run_demo.py --contract 0x...`.
-
-Then `python3 run_demo.py` completes the end-to-end run.
+Then `python3 run_demo.py` completes the end-to-end run. If a run is
+interrupted after `create_deal` finalizes, resume it with
+`python3 run_demo.py --contract 0x... --resume` instead of re-running (the
+contract rejects duplicate deal ids).
 
 ## Gotchas (proven, do not "fix")
 
@@ -162,6 +168,16 @@ Then `python3 run_demo.py` completes the end-to-end run.
   TreeMap; contracts deployed with it finalize but are unreadable.
 - Deploy fee deposit is ~0.1 GEN; most of it is refunded when the transaction
   finalizes. Reads are free.
+- `create_deal` must be `@gl.public.write.payable` and check
+  `gl.message.value` against the agreed amount — the current GenLayer VM
+  rejects non-zero value to a non-payable method. See `ONCHAIN_PROOF.md`
+  "Deploy method" for the two failed deploys that proved this.
+- The deployed contract address is NOT in the receipt (`contractAddress:
+  null`). Resolve it from `eth_getTransactionByHash` ->
+  `data.contract_address`.
+- A receipt with status 1 is NOT finality on Studio Next. Wait for consensus
+  status `FINALIZED` with `txExecutionResultName == FINISHED_WITH_RETURN`
+  via `eth_getTransactionByHash` (`scripts/run_demo.py` does this).
 
 ## Testnet only
 

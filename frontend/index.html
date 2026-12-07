@@ -67,12 +67,17 @@ import { createClient } from 'https://esm.sh/genlayer-js@2.0.0-rc.3';
 import { studioDevnet } from 'https://esm.sh/genlayer-js@2.0.0-rc.3/chains';
 import { http } from 'https://esm.sh/viem@2.58.2';
 
-// Filled in by scripts/run_demo.py (ONCHAIN_PROOF.json) after the live run.
-// Until then these placeholders show the verified snapshot below.
-const CONTRACT = '0x0000000000000000000000000000000000000000'; // TODO: deployed contract
+// Live deployment (2026-12-07 run). The page re-reads both deals live from
+// Studio Next; the snapshot below is the verified on-chain result, used
+// only if the RPC is unreachable.
+const CONTRACT = '0x71b0CB5854947F6B9374F44CDf6912Bcb372D686';
 const SNAPSHOT = {
   'deal-a2a-001': { status: 'resolved_refund', outcome: 'refund',
-    verdict: 'Snapshot — pending live run. The court verdict will appear here once adjudicate() finalizes on-chain.' },
+    buyer: '0xA933913D19523Ae58aaF91cCA11bF081c378a5e5',
+    seller: '0x48Ea8b9288FBA66eD19F3093D5F631d5D071e676',
+    a2a_task_id: '50666613-690a-46cd-ad76-5ff8eb632edf',
+    dispute_reason: 'The seller never sent the report. No file, no link, no message after payment. Three days passed and nothing was delivered.',
+    verdict: 'The seller failed to deliver the promised 10-page market-research report, providing no file, link, or message after payment. The funds must therefore be refunded to the buyer.' },
   'deal-a2a-002': { status: 'delivered', outcome: 'release' },
 };
 

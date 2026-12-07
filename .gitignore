@@ -1,4 +1,4 @@
-# Demo wallet keys, local proof files, node modules — never commit these.
+# Demo wallet keys, node modules — never commit these.
 demo_wallet.json
 wallets.json
 *.key
@@ -8,5 +8,4 @@ __pycache__/
 *.pyc
 .venv/
 venv/
-ONCHAIN_PROOF.json
 /tmp/

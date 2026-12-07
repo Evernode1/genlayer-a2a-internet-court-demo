@@ -1,4 +1,4 @@
-# v1.0.0
+# v1.0.1
 # { "Depends": "py-genlayer:1jb45aa8ynh2a9c9xn3b7qqh8sm5q93hwfp7jqmwsfhh8jpz09h6" }
 """
 A2ACourtEscrow — A2A-negotiated deals escrowed in GenLayer, judged by the
@@ -9,6 +9,10 @@ Flow:
      (JSON-RPC task lifecycle, agent cards) and agree on terms.
   2. The buyer calls create_deal() with the agreed terms; the payment
      (amount GEN, sent as userValue with the call) is held in escrow.
+     create_deal is @gl.public.write.payable: the current GenLayer VM
+     rejects any non-zero value sent to a non-payable method
+     ("called non-payable method ... with non-zero value"), and the
+     method verifies gl.message.value equals the agreed amount.
   3. Happy path: buyer calls confirm_delivery() -> deal "delivered",
      outcome "release" (funds released to the seller).
   4. Dispute path: buyer calls dispute(reason) -> deal "disputed".
@@ -61,6 +65,18 @@ def _valid_verdict(v) -> bool:
     )
 
 
+def _gen_to_wei(amount: str) -> int:
+    # Exact decimal-string GEN -> wei (no floats): "0.05" -> 50000000000000000.
+    s = amount.strip()
+    if "." in s:
+        whole, frac = s.split(".", 1)
+    else:
+        whole, frac = s, ""
+    if not whole.isdigit() or (frac and not frac.isdigit()) or len(frac) > 18:
+        raise gl.vm.UserError("[EXPECTED] amount must be a decimal GEN value")
+    return int(whole) * 10**18 + int((frac + "0" * 18)[:18] or 0)
+
+
 def _new_deal(buyer: str, seller: str, a2a_task_id: str, item: str, amount: str) -> dict:
     return {
         "buyer": buyer,
@@ -82,10 +98,11 @@ class A2ACourtEscrow(gl.Contract):
     def __init__(self, name: str):
         self.name = name
 
-    @gl.public.write
+    @gl.public.write.payable
     def create_deal(self, deal_id: str, seller: str, a2a_task_id: str, item: str, amount: str) -> None:
         # Buyer (the caller) opens a deal whose terms were agreed over A2A.
         # The agreed payment is held in escrow by this contract.
+        # Payable: the GEN escrow arrives as gl.message.value with the call.
         if not isinstance(deal_id, str) or not re.fullmatch(r"[A-Za-z0-9_:-]{1,64}", deal_id):
             raise gl.vm.UserError("[EXPECTED] deal_id must be 1-64 characters of [A-Za-z0-9_:-]")
         if self.deals.get(deal_id, ""):
@@ -100,6 +117,8 @@ class A2ACourtEscrow(gl.Contract):
             raise gl.vm.UserError("[EXPECTED] item must be 1-1000 characters")
         if not isinstance(amount, str) or not amount.strip():
             raise gl.vm.UserError("[EXPECTED] amount must be a non-empty string")
+        if gl.message.value != u256(_gen_to_wei(amount.strip())):
+            raise gl.vm.UserError("[EXPECTED] escrowed value must equal the agreed amount")
         buyer = gl.message.sender_address.as_hex
         deal = _new_deal(buyer, seller.strip(), a2a_task_id.strip(), _normalize(item), amount.strip())
         self.deals[deal_id] = json.dumps(deal)
