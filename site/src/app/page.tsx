@@ -150,30 +150,52 @@ export default function Home() {
 
   return (
     <main>
-      <div className="logos">
-        <img src="/logos/genlayer-logo-white.svg" alt="GenLayer" />
-        <img src="/logos/a2a_color.svg" alt="A2A — Agent2Agent protocol" />
-        <span className="ic-wordmark">INTERNET COURT</span>
-      </div>
-      <p className="logo-note">
-        GenLayer and A2A marks are the official logos. The Internet Court mark is a
-        styled wordmark: a real Internet Court logo file exists in the accepted
-        Authena submission&apos;s public repo, but this repo could not verify that
-        file&apos;s contents directly, so no copy is used and none was invented.
-      </p>
+      <header className="topbar">
+        <div className="brand">
+          A2A <span>×</span> Internet Court <span>×</span> GenLayer
+        </div>
+        <span className="mission-badge">Mission 101 · Partner Demo Lab</span>
+        <nav>
+          <a href={REPO} target="_blank" rel="noopener">GitHub</a>
+          <a href={`${EXPLORER}/address/${CONTRACT}`} target="_blank" rel="noopener">Contract</a>
+          <a href={`${REPO}/blob/main/ONCHAIN_PROOF.md`} target="_blank" rel="noopener">Proof</a>
+        </nav>
+      </header>
 
-      <h1>
-        A2A × Internet Court × <span>GenLayer</span>
-      </h1>
-      <p className="sub">
-        Negotiate, escrow, adjudicate. Two agents, one intelligent escrow, one court
-        verdict — live on GenLayer Studio Next (chain 61997). Built for the GenLayer{" "}
-        <b>Internet Court: Partner Demo Lab</b> (Mission 101). Partner:{" "}
-        <a href={A2A_SPEC} target="_blank" rel="noopener">
-          A2A
-        </a>{" "}
-        — the agent-to-agent protocol, the Internet Court stack&apos;s negotiation layer.
-      </p>
+      <section className="hero">
+        <div className="logo-bar">
+          <img src="/logos/genlayer-logo-white.svg" alt="GenLayer" />
+          <img src="/logos/a2a_color.svg" alt="A2A — Agent2Agent protocol" />
+          <span className="ic-wordmark">INTERNET COURT</span>
+        </div>
+        <p className="logo-note">
+          GenLayer and A2A marks are the official logos. The Internet Court mark is a
+          styled wordmark: a real Internet Court logo file exists in the accepted
+          Authena submission&apos;s public repo, but this repo could not verify that
+          file&apos;s contents directly, so no copy is used and none was invented.
+        </p>
+
+        <span className="eyebrow">Negotiate · Escrow · Adjudicate</span>
+        <h1>
+          A2A × Internet Court × <span>GenLayer</span>
+        </h1>
+        <p className="sub">
+          Negotiate, escrow, adjudicate. Two agents, one intelligent escrow, one court
+          verdict — live on GenLayer Studio Next (chain 61997). Built for the GenLayer{" "}
+          <b>Internet Court: Partner Demo Lab</b> (Mission 101). Partner:{" "}
+          <a href={A2A_SPEC} target="_blank" rel="noopener">
+            A2A
+          </a>{" "}
+          — the agent-to-agent protocol, the Internet Court stack&apos;s negotiation layer.
+        </p>
+
+        <div className="stat-chips">
+          <span className="chip"><span className="dot" />Live on Studio Next · chain 61997</span>
+          <span className="chip">Contract <span className="mono">{short(CONTRACT)}</span></span>
+          <span className="chip"><b>2</b> live deals</span>
+          <span className="chip"><b>44 s</b> demo video</span>
+        </div>
+      </section>
 
       <div className="steps">
         <div className="step"><span className="n">1</span><b>Negotiate</b><span>Buyer + seller agree terms over A2A</span></div>
@@ -182,7 +204,7 @@ export default function Home() {
         <div className="step"><span className="n">4</span><b>Judge</b><span>Internet Court verdict settles it</span></div>
       </div>
 
-      <div className="card">
+      <div className="card flow-card">
         <div className="label">How it works</div>
         <pre className="flow">{`buyer agent ──A2A negotiate──► seller agent
      │  agree: 10-page market-research report, 0.05 GEN, 3 days
@@ -192,24 +214,40 @@ A2ACourtEscrow (GenLayer intelligent contract)
      ├─ confirm_delivery() ──► delivered → funds released
      └─ dispute(reason) ──► adjudicate() ──► Internet Court verdict
                               release → seller · refund → buyer`}</pre>
-        <p id="live-note" style={{ fontSize: "0.85rem", color: "#8b949e" }}>{liveNote}</p>
+        <p id="live-note" className="live-note">{liveNote}</p>
       </div>
 
-      <h2>Live deals</h2>
+      <section>
+        <div className="section-head">
+          <span className="eyebrow">On-chain · Studio Next</span>
+          <h2>Live deals</h2>
+          <p className="lead">Both deals, read live from the contract — with the verified on-chain snapshot as fallback.</p>
+        </div>
 
-      <div className="card">
-        <div className="label">deal-a2a-001 — disputed → court verdict</div>
-        <h3>
-          10-page market-research report{" "}
+      <div className="card hoverable">
+        <div className="deal-head">
+          <div className="label">deal-a2a-001 — disputed → court verdict</div>
           <span className={`status ${d1.status}`}>{d1.status}</span>
-        </h3>
-        <p>
-          Amount held in escrow: <b>{d1.amount} GEN</b> · Buyer:{" "}
-          <span className="mono">{d1.buyer || "—"}</span>
-          <br />
-          Seller: <span className="mono">{d1.seller || "—"}</span> · A2A task:{" "}
-          <span className="mono">{d1.a2a_task_id || "—"}</span>
-        </p>
+        </div>
+        <h3>10-page market-research report</h3>
+        <div className="meta-grid">
+          <div className="meta">
+            <div className="k">Amount held in escrow</div>
+            <div className="v"><b>{d1.amount} GEN</b></div>
+          </div>
+          <div className="meta">
+            <div className="k">Buyer</div>
+            <div className="v mono">{d1.buyer || "—"}</div>
+          </div>
+          <div className="meta">
+            <div className="k">Seller</div>
+            <div className="v mono">{d1.seller || "—"}</div>
+          </div>
+          <div className="meta">
+            <div className="k">A2A task</div>
+            <div className="v mono">{d1.a2a_task_id || "—"}</div>
+          </div>
+        </div>
         <p>
           <b>Dispute:</b> {d1.dispute_reason || "—"}
         </p>
@@ -219,22 +257,34 @@ A2ACourtEscrow (GenLayer intelligent contract)
         <blockquote>{d1.verdict || "—"}</blockquote>
       </div>
 
-      <div className="card">
-        <div className="label">deal-a2a-002 — happy path</div>
-        <h3>
-          Logo design pack <span className={`status ${d2.status}`}>{d2.status}</span>
-        </h3>
-        <p>
-          Amount held in escrow: <b>{d2.amount} GEN</b>
-        </p>
-        <p>
-          <b>Outcome:</b> {d2.status} — outcome: {d2.outcome}
-        </p>
+      <div className="card hoverable">
+        <div className="deal-head">
+          <div className="label">deal-a2a-002 — happy path</div>
+          <span className={`status ${d2.status}`}>{d2.status}</span>
+        </div>
+        <h3>Logo design pack</h3>
+        <div className="meta-grid">
+          <div className="meta">
+            <div className="k">Amount held in escrow</div>
+            <div className="v"><b>{d2.amount} GEN</b></div>
+          </div>
+          <div className="meta">
+            <div className="k">Outcome</div>
+            <div className="v"><b>{d2.status}</b> — outcome: {d2.outcome}</div>
+          </div>
+        </div>
       </div>
+      </section>
 
-      <h2>Live cases — every transaction linked</h2>
-      <div className="card">
-        <table className="cases">
+      <section>
+        <div className="section-head">
+          <span className="eyebrow">Evidence · Every transaction linked</span>
+          <h2>Live cases — every transaction linked</h2>
+          <p className="lead">Both cases, end to end — every step on-chain, every hash verifiable in the explorer.</p>
+        </div>
+        <div className="card">
+          <div className="table-wrap">
+            <table className="cases">
           <thead>
             <tr>
               <th>Case</th>
@@ -280,7 +330,8 @@ A2ACourtEscrow (GenLayer intelligent contract)
             </tr>
           </tbody>
         </table>
-        <p>
+        </div>
+        <p className="proof-links">
           Contract:{" "}
           <a className="mono" href={`${EXPLORER}/address/${CONTRACT}`} target="_blank" rel="noopener">
             {CONTRACT}
@@ -304,31 +355,44 @@ A2ACourtEscrow (GenLayer intelligent contract)
           </a>
         </p>
       </div>
+      </section>
 
       <ContractPlayground />
 
-      <h2>Demo video — 44 seconds</h2>
-      <video className="demo" controls preload="metadata" src="/video/a2a-internet-court-demo.mp4">
-        Your browser does not support the video tag.
-      </video>
-      <p style={{ textAlign: "center", color: "#8b949e", fontSize: "0.9rem" }}>
-        Title → A2A negotiation (0.08 → 0.05 GEN) → escrow → dispute → on-chain
-        verdict (REFUND) → happy-path delivery. Every number, tx hash and the verdict
-        text are the real values from ONCHAIN_PROOF.json.
-      </p>
+      <section>
+        <div className="section-head">
+          <span className="eyebrow">Watch · 44 seconds</span>
+          <h2>Demo video — 44 seconds</h2>
+          <p className="lead">The full story in under a minute — negotiation, escrow, dispute, and the court&apos;s verdict.</p>
+        </div>
+        <div className="video-wrap">
+          <video className="demo" controls preload="metadata" src="/video/a2a-internet-court-demo.mp4">
+            Your browser does not support the video tag.
+          </video>
+          <p className="caption">
+            Title → A2A negotiation (0.08 → 0.05 GEN) → escrow → dispute → on-chain
+            verdict (REFUND) → happy-path delivery. Every number, tx hash and the verdict
+            text are the real values from ONCHAIN_PROOF.json.
+          </p>
+        </div>
+      </section>
 
-      <h2>Replay the negotiation</h2>
-      <p>
-        The messages the two agents actually exchanged over A2A, step by step.
-        Buyer and seller are two independent agents speaking JSON-RPC 2.0 (<code>message/send</code>, <code>tasks/get</code>)
-        over the A2A protocol — agent card at{" "}
-        <code>/.well-known/agent-card.json</code>. Spec:{" "}
-        <a href={A2A_SPEC} target="_blank" rel="noopener">
-          a2a-protocol.org
-        </a>
-        . Task <span className="mono">{PROOF.a2a_task_id}</span> ended{" "}
-        <b>completed</b> with the agreed terms as an artifact.
-      </p>
+      <section>
+        <div className="section-head">
+          <span className="eyebrow">Replay · A2A JSON-RPC</span>
+          <h2>Replay the negotiation</h2>
+          <p className="lead">
+            The messages the two agents actually exchanged over A2A, step by step.
+            Buyer and seller are two independent agents speaking JSON-RPC 2.0 (<code>message/send</code>, <code>tasks/get</code>)
+            over the A2A protocol — agent card at{" "}
+            <code>/.well-known/agent-card.json</code>. Spec:{" "}
+            <a href={A2A_SPEC} target="_blank" rel="noopener">
+              a2a-protocol.org
+            </a>
+            . Task <span className="mono">{PROOF.a2a_task_id}</span> ended{" "}
+            <b>completed</b> with the agreed terms as an artifact.
+          </p>
+        </div>
       <div className="replay">
         {TRANSCRIPT.slice(0, replayIdx + 1).map((m, i) => (
           <div key={i} className={`msg ${m.who}`}>
@@ -358,8 +422,14 @@ A2ACourtEscrow (GenLayer intelligent contract)
           </p>
         )}
       </div>
+      </section>
 
-      <h2>Replay the dispute → verdict</h2>
+      <section>
+        <div className="section-head">
+          <span className="eyebrow">Replay · Dispute to verdict</span>
+          <h2>Replay the dispute → verdict</h2>
+          <p className="lead">Four on-chain steps, from the empty delivery to the court&apos;s final verdict.</p>
+        </div>
       <div className="replay">
         <p>
           <b>{FLOW_STEPS[flowIdx].title}</b> — {FLOW_STEPS[flowIdx].text}
@@ -391,8 +461,14 @@ A2ACourtEscrow (GenLayer intelligent contract)
           </button>
         </div>
       </div>
+      </section>
 
-      <h2>Run it yourself</h2>
+      <section>
+        <div className="section-head">
+          <span className="eyebrow">Reproduce it</span>
+          <h2>Run it yourself</h2>
+          <p className="lead">Clone the repo and run the same negotiation, deals, and tests — no wallet needed for the first step.</p>
+        </div>
       <pre className="cli">{`# 1. Run the A2A negotiation (no wallet needed)
 cd a2a && python3 negotiate.py
 
@@ -406,8 +482,14 @@ gltest tests/direct/ -v`}</pre>
         Full instructions: <a href={`${REPO}#reproduce-it`} target="_blank" rel="noopener">README — Reproduce it</a> ·{" "}
         <a href={`${REPO}/blob/main/SKILL.md`} target="_blank" rel="noopener">SKILL.md</a>
       </p>
+      </section>
 
-      <h2>Limits (honest)</h2>
+      <section>
+        <div className="section-head">
+          <span className="eyebrow">Honest limits</span>
+          <h2>Limits (honest)</h2>
+          <p className="lead">What this demo is — and what it is not.</p>
+        </div>
       <ul className="limits">
         <li>
           Studio Next is a preview testnet — its in-app faucet is disabled; the demo
@@ -439,6 +521,7 @@ gltest tests/direct/ -v`}</pre>
           dispute evidence; it does not inspect files outside the escrow.
         </li>
       </ul>
+      </section>
 
       <footer>
         <p>

@@ -450,25 +450,37 @@ export default function ContractPlayground() {
 
   return (
     <section id="try-live">
-      <h2>Try the contract live</h2>
-      <p>
-        The escrow above is not just a demo — it is the live contract, and you can
-        use every method from this page. Reads are free and need no wallet. Writes
-        need your own wallet with test GEN on Studio Next (chain 61997). No private
-        key is ever asked for or handled here — signing happens inside your wallet.
-      </p>
+      <div className="section-head">
+        <span className="eyebrow">Interactive · Studio Next testnet</span>
+        <h2>Try the contract live</h2>
+        <p className="lead pg-intro">
+          The escrow above is not just a demo — it is the live contract, and you can
+          use every method from this page. Reads are free and need no wallet. Writes
+          need your own wallet with test GEN on Studio Next (chain 61997). No private
+          key is ever asked for or handled here — signing happens inside your wallet.
+        </p>
+      </div>
 
       <div className="card">
         <div className="label">1 · Connect wallet</div>
         {address ? (
-          <p>
-            Connected: <span className="mono">{address}</span>
-            <br />
-            Balance: <b>{balance === null ? "…" : `${balance} GEN`}</b> (test GEN, Studio Next)
-            {chainOk && <span> · Network: Studio Next (61997)</span>}
-            <br />
-            <button className="secondary" onClick={disconnectWallet}>Disconnect</button>
-          </p>
+          <div className="wallet-panel">
+            <div className="wallet-row">
+              <span className="k">Connected</span>
+              <span className="v mono">{address}</span>
+            </div>
+            <div className="wallet-row">
+              <span className="k">Balance</span>
+              <span className="v balance">{balance === null ? "…" : `${balance} GEN`}</span>
+            </div>
+            <div className="wallet-row">
+              <span className="k">Network</span>
+              <span className="v">Studio Next (61997){chainOk ? " · test GEN" : ""}</span>
+            </div>
+            <div style={{ marginTop: 14 }}>
+              <button className="secondary" onClick={disconnectWallet}>Disconnect</button>
+            </div>
+          </div>
         ) : (
           <>
             <p>
@@ -512,22 +524,36 @@ export default function ContractPlayground() {
         {lookupError && <p className="error">{lookupError}</p>}
         {deal && dealId && (
           <div className="deal-box">
-            <h3>
-              {deal.item || dealId}{" "}
+            <div className="deal-head">
+              <h3>{deal.item || dealId}</h3>
               <span className={`status ${deal.status}`}>{deal.status}</span>
-            </h3>
-            <p>
-              Deal id: <span className="mono">{dealId}</span>
-              <br />
-              Amount held in escrow: <b>{deal.amount} GEN</b> · Outcome:{" "}
-              <b>{deal.outcome || "—"}</b>
-              <br />
-              Buyer: <span className="mono">{deal.buyer || "—"}</span>
-              <br />
-              Seller: <span className="mono">{deal.seller || "—"}</span>
-              <br />
-              A2A task: <span className="mono">{deal.a2a_task_id || "—"}</span>
-            </p>
+            </div>
+            <div className="meta-grid">
+              <div className="meta">
+                <div className="k">Deal id</div>
+                <div className="v mono">{dealId}</div>
+              </div>
+              <div className="meta">
+                <div className="k">Amount held in escrow</div>
+                <div className="v"><b>{deal.amount} GEN</b></div>
+              </div>
+              <div className="meta">
+                <div className="k">Outcome</div>
+                <div className="v"><b>{deal.outcome || "—"}</b></div>
+              </div>
+              <div className="meta">
+                <div className="k">Buyer</div>
+                <div className="v mono">{deal.buyer || "—"}</div>
+              </div>
+              <div className="meta">
+                <div className="k">Seller</div>
+                <div className="v mono">{deal.seller || "—"}</div>
+              </div>
+              <div className="meta">
+                <div className="k">A2A task</div>
+                <div className="v mono">{deal.a2a_task_id || "—"}</div>
+              </div>
+            </div>
             {deal.dispute_reason && (
               <p><b>Dispute:</b> {deal.dispute_reason}</p>
             )}
@@ -630,7 +656,7 @@ export default function ContractPlayground() {
               </a>
             </p>
           )}
-          {pollNote && <p>{pollNote}</p>}
+          {pollNote && <p className="poll-note">{pollNote}</p>}
           {txError && <p className="error">{txError}</p>}
           {!txError && lastTx && !pollNote && (
             <p className="ok">Done — the deal status above is refreshed from the contract.</p>
