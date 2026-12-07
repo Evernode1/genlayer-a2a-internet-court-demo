@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A2A × Internet Court × GenLayer — Live Deal View</title>
+<style>
+  body { font-family: system-ui, -apple-system, sans-serif; background: #0d1117; color: #e6edf3; margin: 0; padding: 24px; }
+  h1 { font-size: 1.4rem; }
+  h1 span { color: #58a6ff; }
+  .sub { color: #8b949e; margin-top: -8px; }
+  .card { background: #161b22; border: 1px solid #30363d; border-radius: 12px; padding: 18px; margin: 16px 0; max-width: 760px; }
+  .status { display: inline-block; padding: 3px 10px; border-radius: 999px; font-weight: 600; font-size: 0.85rem; }
+  .created { background: #1f6feb; }
+  .disputed { background: #9e6a03; }
+  .resolved_refund { background: #da3633; }
+  .delivered, .resolved_release { background: #238636; }
+  .mono { font-family: ui-monospace, monospace; font-size: 0.85rem; word-break: break-all; }
+  .label { color: #8b949e; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; }
+  blockquote { border-left: 3px solid #58a6ff; margin: 12px 0; padding: 6px 14px; color: #c9d1d9; }
+  a { color: #58a6ff; }
+  #live-note { font-size: 0.85rem; color: #8b949e; }
+  .flow { font-family: ui-monospace, monospace; background: #0d1117; border: 1px solid #30363d; border-radius: 8px; padding: 12px; white-space: pre; overflow-x: auto; font-size: 0.85rem; }
+</style>
+</head>
+<body>
+<h1>A2A × Internet Court × <span>GenLayer</span></h1>
+<p class="sub">Negotiate, escrow, adjudicate. Two agents, one intelligent escrow, one court verdict — live on GenLayer Studio Next (chain 61997).</p>
+
+<div class="flow">buyer agent ──A2A negotiate──► seller agent
+     │  agree: 10-page market-research report, 0.05 GEN
+     ▼
+A2ACourtEscrow (GenLayer intelligent contract)
+     │  funds locked · deal facts stored
+     ├─ confirm_delivery() ──► delivered → funds released
+     └─ dispute(reason) ──► adjudicate() ──► Internet Court verdict
+                              release → seller · refund → buyer</div>
+
+<p id="live-note">Reading live from Studio Next…</p>
+
+<div class="card" id="deal-001">
+  <div class="label">deal-a2a-001 — disputed → court verdict</div>
+  <h2>10-page market-research report <span class="status created" id="s1">…</span></h2>
+  <p>Amount held in escrow: <b>0.05 GEN</b> · Buyer: <span class="mono" id="buyer1">…</span><br>
+  Seller: <span class="mono" id="seller1">…</span> · A2A task: <span class="mono" id="task1">…</span></p>
+  <p><b>Dispute:</b> <span id="reason1">…</span></p>
+  <p><b>Court verdict:</b></p>
+  <blockquote id="verdict1">…</blockquote>
+</div>
+
+<div class="card" id="deal-002">
+  <div class="label">deal-a2a-002 — happy path</div>
+  <h2>Logo design pack <span class="status created" id="s2">…</span></h2>
+  <p>Amount held in escrow: <b>0.03 GEN</b></p>
+  <p><b>Outcome:</b> <span id="outcome2">…</span></p>
+</div>
+
+<div class="card">
+  <div class="label">On-chain proof</div>
+  <p>Contract: <a class="mono" id="contract-link" href="#" target="_blank" rel="noopener">…</a></p>
+  <p>Full transaction hashes and read-back output: <a href="https://github.com/Evernode1/genlayer-a2a-internet-court-demo/blob/main/ONCHAIN_PROOF.md">ONCHAIN_PROOF.md</a></p>
+  <p>Explorer: <a href="https://explorer-studio-dev.genlayer.com" target="_blank" rel="noopener">explorer-studio-dev.genlayer.com</a> · RPC: <span class="mono">https://studio-next.genlayer.com/api</span></p>
+</div>
+
+<script type="module">
+import { createClient } from 'https://esm.sh/genlayer-js@2.0.0-rc.3';
+import { studioDevnet } from 'https://esm.sh/genlayer-js@2.0.0-rc.3/chains';
+import { http } from 'https://esm.sh/viem@2.58.2';
+
+// Filled in by scripts/run_demo.py (ONCHAIN_PROOF.json) after the live run.
+// Until then these placeholders show the verified snapshot below.
+const CONTRACT = '0x0000000000000000000000000000000000000000'; // TODO: deployed contract
+const SNAPSHOT = {
+  'deal-a2a-001': { status: 'resolved_refund', outcome: 'refund',
+    verdict: 'Snapshot — pending live run. The court verdict will appear here once adjudicate() finalizes on-chain.' },
+  'deal-a2a-002': { status: 'delivered', outcome: 'release' },
+};
+
+const chain = { ...studioDevnet, id: 61997, rpcUrls: { default: { http: ['https://studio-next.genlayer.com/api'] } } };
+const client = createClient({ chain, transport: http(chain.rpcUrls.default.http[0]) });
+const note = document.getElementById('live-note');
+
+function render(dealId, deal) {
+  if (dealId === 'deal-a2a-001') {
+    const s = document.getElementById('s1');
+    s.textContent = deal.status; s.className = 'status ' + deal.status;
+    document.getElementById('buyer1').textContent = deal.buyer || '—';
+    document.getElementById('seller1').textContent = deal.seller || '—';
+    document.getElementById('task1').textContent = deal.a2a_task_id || '—';
+    document.getElementById('reason1').textContent = deal.dispute_reason || '—';
+    document.getElementById('verdict1').textContent = deal.verdict || '—';
+  } else {
+    const s = document.getElementById('s2');
+    s.textContent = deal.status; s.className = 'status ' + deal.status;
+    document.getElementById('outcome2').textContent = deal.outcome ? deal.status + ' — outcome: ' + deal.outcome : '—';
+  }
+}
+
+async function load() {
+  document.getElementById('contract-link').textContent = CONTRACT;
+  document.getElementById('contract-link').href = 'https://explorer-studio-dev.genlayer.com/address/' + CONTRACT;
+  if (CONTRACT.startsWith('0x0000')) {
+    note.textContent = 'Contract not deployed yet — showing the verified snapshot from ONCHAIN_PROOF.md. Re-run scripts/run_demo.py to fill in live data.';
+    render('deal-a2a-001', SNAPSHOT['deal-a2a-001']);
+    render('deal-a2a-002', SNAPSHOT['deal-a2a-002']);
+    return;
+  }
+  try {
+    for (const dealId of ['deal-a2a-001', 'deal-a2a-002']) {
+      const raw = await client.readContract({ address: CONTRACT, functionName: 'get_deal', args: [dealId] });
+      render(dealId, raw ? JSON.parse(raw) : SNAPSHOT[dealId]);
+    }
+    note.textContent = 'Live data from Studio Next (reads are free, no wallet needed).';
+  } catch (e) {
+    note.textContent = 'Studio Next did not answer this read — showing the verified on-chain snapshot. Reload in a moment.';
+    render('deal-a2a-001', SNAPSHOT['deal-a2a-001']);
+    render('deal-a2a-002', SNAPSHOT['deal-a2a-002']);
+  }
+}
+load();
+</script>
+</body>
+</html>

@@ -1,0 +1,1 @@
+{"dependencies":{"genlayer-js":"^2.0.0-rc.3","viem":"^2.58.2"},"description":"A2A x Internet Court x GenLayer — negotiate, escrow, adjudicate.","license":"MIT","name":"genlayer-a2a-internet-court-demo","scripts":{"demo":"python3 run_demo.py","verify":"node verify.mjs"},"type":"module","version":"1.0.0"}
