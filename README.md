@@ -74,7 +74,7 @@ its URL into `SUBMISSION.md` and the Portal (Mission 101).
 
 ## Demo site (Vercel)
 
-Live site: **TODO — deploy and paste the Vercel URL here** (see
+Live site: https://genlayer-a2a-internet-court-demo-sage.vercel.app/ (see
 `site/README.md` for the steps).
 
 The site is a Next.js (App Router) single page, static export, in `site/`:

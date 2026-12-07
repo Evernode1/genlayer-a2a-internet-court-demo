@@ -1,8 +1,8 @@
 # Submission — Internet Court: Partner Demo Lab (Mission 101)
 
-> Paste-ready Portal submission. The YouTube Short URL and the Vercel URL
-> are **TODO placeholders** until the video is uploaded as a Short and the
-> site is deployed — everything else is live and verified.
+> Paste-ready Portal submission. The live site is deployed; only the
+> YouTube Short URL is still a TODO placeholder until the video is
+> uploaded as a Short — everything else is live and verified.
 
 ## Fields
 
@@ -10,7 +10,7 @@
 | --- | --- |
 | Name | A2A × Internet Court × GenLayer — Negotiate, escrow, adjudicate |
 | Tag | A2A |
-| Website | TODO — Vercel URL (deploy `site/` per `site/README.md`) |
+| Website | https://genlayer-a2a-internet-court-demo-sage.vercel.app/ |
 | GitHub | https://github.com/Evernode1/genlayer-a2a-internet-court-demo |
 | Contract link | https://explorer-studio-dev.genlayer.com/address/0x71b0CB5854947F6B9374F44CDf6912Bcb372D686 |
 | Demo URL | TODO — YouTube Short URL (upload `video/a2a-internet-court-demo.mp4`) |
@@ -73,7 +73,7 @@ on-chain — not decoration.
 ## Evidence
 
 - Repo: https://github.com/Evernode1/genlayer-a2a-internet-court-demo
-- Live site: TODO — Vercel URL (Root Directory `site/`)
+- Live site: https://genlayer-a2a-internet-court-demo-sage.vercel.app/ (Root Directory `site/`)
 - Demo video (44 s, 9:16): `video/a2a-internet-court-demo.mp4` in the repo;
   YouTube Short: TODO — Short URL
 - Contract (Studio Next, chain 61997):
